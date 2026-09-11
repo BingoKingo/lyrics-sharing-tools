@@ -279,12 +279,15 @@ def read_audio_tags(audio_path):
     except json.JSONDecodeError:
         return None
     fmt = data.get("format", {})
-    tags = fmt.get("tags", {})
+    raw_tags = fmt.get("tags", {})
+    # ffprobe returns tag keys with varying case (e.g. "ARTIST"/"TITLE" for
+    # FLAC and ID3), so normalize to lowercase before lookup.
+    tags = {k.lower(): v for k, v in raw_tags.items()}
     dur = fmt.get("duration")
     duration_ms = int(round(float(dur) * 1000)) if dur else 0
     return {
         "title": tags.get("title", "") or "",
-        "artist": tags.get("artist", "") or "",
+        "artist": tags.get("artist", "") or tags.get("album_artist", "") or "",
         "album": tags.get("album", "") or "",
         "duration_ms": duration_ms,
     }
