@@ -554,11 +554,19 @@ def _format_enhanced(line_start_ms: int, line_end_ms: int, syllables: list[Sylla
     else:
         line_end = max((s.end_ms for s in syllables), default=line_start)
     parts = [_format_ms3(line_start)]
+    prev_ms = max(0, int(line_start))
     for s in syllables:
-        parts.append(f"{_format_ms3_inline(s.start_ms)}{s.text}")
+        s_start = int(s.start_ms)
+        # A missing/zero syllable start must not emit "<00:00.000>" and make
+        # the player jump to the beginning; clamp it to the previous point.
+        if s_start < prev_ms or s_start == 0:
+            s_start = prev_ms
+        parts.append(f"{_format_ms3_inline(s_start)}{s.text}")
         if s.ends_with_space:
             parts.append(" ")
+        prev_ms = s_start
     # Trailing tag carries the line's end time (matches test_eslyric.lrc style)
+    line_end = max(line_end, prev_ms)
     parts.append(_format_ms3_inline(line_end))
     return "".join(parts)
 

@@ -1,0 +1,14 @@
+# Never commit Unison / Better Lyrics identities — they contain a private ECDSA key
+betterlyrics.json
+
+# macOS AppleDouble sidecars
+._*
+
+# Python bytecode
+__pycache__/
+*.pyc
+
+# Temp working files
+*.lrc
+*.lyricsfile.yaml
+*.ttml
